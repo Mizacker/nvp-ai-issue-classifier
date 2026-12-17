@@ -1,108 +1,53 @@
-# NVP AI Issue Classifier
+# Wendell Wallace · AI Automation Builder
 
-**Claude vision turns a neighbor's photo into a ready-to-send service report: the right service, the right place type, and a clear description, in about 3 seconds for about $0.02.**
+I design and ship AI automations that run a real product. I built the AI and automation systems behind **Neighborhood Value Plus (NVP+)**, a neighborhood services platform launching in 150+ neighborhoods across Oregon and Washington.
 
-![Status](https://img.shields.io/badge/status-working_in_app,_pre--launch-2ea44f)
-![Claude](https://img.shields.io/badge/Claude_Sonnet-vision-D97757?logo=anthropic&logoColor=white)
-![Make.com](https://img.shields.io/badge/Make.com-automation-6D00CC?logo=make&logoColor=white)
-![Glide](https://img.shields.io/badge/Glide-app-111111)
+**Open to:** AI Automation Specialist and AI Implementation roles · Remote or Portland, OR
 
-Built for [Neighborhood Value Plus](https://neighborhoodvalueplus.com) (NVP+), a neighborhood services platform.
+![Claude API](https://img.shields.io/badge/Claude_API-D97757?logo=anthropic&logoColor=white)
+![Make.com](https://img.shields.io/badge/Make.com-6D00CC?logo=make&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+![Glide](https://img.shields.io/badge/Glide-111111)
+![Framer](https://img.shields.io/badge/Framer-0055FF?logo=framer&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-## At a glance
+## What I've shipped
 
-| Cost per scan | AI response time | What it returns |
+- **AI photo-to-report classifier:** Claude vision turns a neighbor's photo into a typed, located service report in about 3 seconds, for about $0.02 a scan.
+- **AI document verification:** Claude reads proof-of-address documents, auto-approves clear matches, and routes everything else to a person.
+- **Make.com automation suite:** sign-up, verification, Stripe billing and survey rewards, with Supabase as the source of truth and sign-ups that never get blocked by a slow sync.
+- **Neighborhood data:** boundary shapes for 150+ neighborhoods across Oregon and Washington in Supabase (PostGIS), with Portland's 33 official names cleaned across 4 app tables.
+- **Security hardening:** 13 database protections from a full security audit, with API keys kept in locked vaults instead of plain text.
+- **Public web tools:** live park search and volunteer pages, connected to Supabase.
+
+## Featured projects
+
+| Project | Result | Stack |
 |---|---|---|
-| **~$0.02** | **~3 seconds** | **1 of 9 services, 1 of 7 place types, 1 to 2 sentence description** |
+| [NVP+ AI Issue Classifier](https://github.com/Mizacker/nvp-ai-issue-classifier) | Photo in, ready-to-send report out: 1 of 9 services, 1 of 7 place types, and a written description. ~$0.02 and ~3 s per scan. | Claude vision · Make.com · Glide |
+| [AI Document Verification](https://github.com/Mizacker/ai-document-verification) | Proof-of-address check with a confidence score. Clear matches are verified on the spot; unclear ones go to a person. | Claude vision · Make.com |
+| [NVP+ Make.com Automation Suite](https://github.com/Mizacker/nvp-make-automations) | Sign-up, verification, billing and survey rewards, moved onto Supabase as the source of truth, plus the bugs I tracked down to make them reliable. | Make.com · Supabase · Stripe |
+| [NVP+ Neighborhood Data](https://github.com/Mizacker/nvp-neighborhood-data) | Boundary shapes for 150+ neighborhoods across Oregon and Washington in a spatial database, with Portland's names cleaned to match the city. | Glide · Supabase PostGIS · GeoJSON |
+| [NVP+ public tools](https://github.com/Mizacker/nvp-pages) | Live public pages for park search and volunteer sign-up. | JavaScript · Supabase |
 
-<!-- ADD: a screenshot of the "AI suggestion · check it" card with no names, addresses or IDs showing.
-     Save it as docs/ai-card.png in this repository, then replace this comment with:
-     ![AI suggestion card in the NVP+ app](docs/ai-card.png) -->
+## Privacy and security
 
-## The problem
+- **Teens stay private:** teen members are left out of the resident directory and neighbor browsing, in line with children's privacy law (COPPA).
+- **Public profiles share only what's safe:** email is never used to link public profile data, because that table is readable by everyone.
+- **One master ID per member:** I traced broken links between tables to two competing IDs and made one the single source of truth.
+- **Access audits:** I review which rows each kind of user can see, table by table, before launch.
 
-Neighbors want to report graffiti, dumped trash or a broken sidewalk, but long forms make people give up, and many pick the wrong category. A wrong category sends the job to the wrong crew and slows the fix.
+## How I work
 
-## The solution
+- **Start with the business problem,** then pick the simplest tool that solves it.
+- **Keep a person in the loop** wherever a wrong AI answer would cost someone.
+- **Plan for failure:** every AI step has an error path, so the product keeps working when the model doesn't.
+- **Protect data and keys** from day one.
 
-1. A neighbor takes a photo in the NVP+ app and taps **Scan with AI**.
-2. Claude looks at the photo and answers in one line: `TYPE|PLACE|DESCRIPTION`.
-   - **TYPE:** 1 of 9 NVP+ services, such as Graffiti Removal, Trash Pickup or Street & Sidewalk Repair. "Other" is not allowed.
-   - **PLACE:** 1 of 7 place types, such as `sidewalk_street`, `private_wall` or `city_property`. The app uses it to show the right notice, like the 72-hour notice for private property.
-   - **DESCRIPTION:** 1 to 2 sentences, written the way a neighbor would report it.
-3. The app shows an **"AI suggestion · check it"** card. The neighbor can change anything before sending.
+## Currently learning
 
-## Architecture
+Prompt testing (evals) · n8n · Python
 
-```mermaid
-flowchart LR
-    A["Neighbor takes a photo<br/>(Glide app)"] --> B["App marks the scan<br/>'scanning'"]
-    B --> C["Make.com webhook"]
-    C --> D["Claude Sonnet vision<br/>reads the photo"]
-    D --> E["Make splits the answer<br/>TYPE / PLACE / DESCRIPTION"]
-    E --> F["App shows the<br/>AI suggestion card"]
-    F --> G["Neighbor checks it<br/>and sends"]
-    D -.->|error| H["Error path marks<br/>the scan 'failed'"]
-    H --> I["Neighbor picks the<br/>type by hand"]
-```
+## Contact
 
-| Make.com module | Job |
-|---|---|
-| 1. Webhook | Receives the photo link and the app row from Glide |
-| 4. Glide: update row | Sets the scan status to `scanning`, so the app shows a loading state |
-| 2. HTTP: Claude API | Sends the photo and the prompt to Claude (full prompt in [`prompt.md`](prompt.md)) |
-| 3. Glide: update row | Splits the answer on `\|` and writes type, place, description and status `done` back to the app |
-| 5. Error route | If the AI call fails, sets status `failed` and clears the fields, so the form still works by hand |
-
-## Engineering decisions
-
-| Decision | Why |
-|---|---|
-| One-line answer with a fixed separator (`TYPE\|PLACE\|DESCRIPTION`), and no `\|` allowed inside the description | Make.com can split it with one formula. No extra parsing step that could break. |
-| Closed lists, each with what it looks like ("moss, mildew, algae on sidewalks...") | Keeps every answer inside the exact names the app understands. |
-| "Never return Other" | Every report lands with a real crew instead of a catch-all pile. |
-| Shown as a suggestion the neighbor confirms | A person stays in charge of what gets sent. |
-| Sonnet for launch, Haiku as a later cost test | Accuracy matters most at launch. At ~$0.02 a scan, Sonnet is affordable. |
-
-## Reliability and security
-
-- **Fails safely:** a failed scan never blocks a report. The error route marks it failed and the neighbor picks the type by hand.
-- **Clear states:** the app tracks `scanning`, `done` and `failed`, so the screen always matches what happened.
-- **Locked-down API key:** the Anthropic key lives in a Make.com keychain that only sends it to `api.anthropic.com`. It is never stored as plain text in the scenario or its exports.
-
-## Results
-
-| Test | Result |
-|---|---|
-| Live test, Nov 22, 2026 | Fence photo: `Graffiti Removal`, `private_wall`, plus a correct 2-sentence description ([full answer](example-response.json)) |
-| Live test, Nov 25, 2026 | Street photo: `Trash Pickup`, `sidewalk_street`, plus a 2-sentence description |
-| Cost | ~$0.02 per scan (about 5,500 input and 80 output tokens on Claude Sonnet) |
-| Speed | ~3 seconds for the Claude step |
-
-## What broke and how I fixed it
-
-| Problem | How I found it | Fix |
-|---|---|---|
-| Scans stopped working when the old Sonnet model was retired | Make.com run history showed a "model not found" error | Updated to the current Sonnet model |
-| Some AI answers didn't show in the app | The AI's type names didn't match the app's list | Matched both lists exactly |
-| Adding the PLACE field wiped other field mappings | Only the new field came through after a scan | Rebuilt the mappings and re-tested end to end |
-| Scans failed with no visible reason | Traced the error to an empty API balance | Refilled it and confirmed the next scan worked |
-| An earlier API key was visible in a scenario export | Security review | Replaced the key and moved it into a locked keychain |
-
-## Limitations
-
-- One issue per photo. A photo with two problems gets the closest single type.
-- The 9 types are fixed to NVP+ services, so it isn't a general-purpose classifier.
-- Accuracy on a large labeled set isn't measured yet (see next steps).
-
-## Next steps
-
-- **Accuracy test:** run the prompt on a labeled set of photos and publish the score here.
-- **Cost test:** compare Claude Haiku against Sonnet on the same set.
-- **Monitoring:** log every scan result and how often neighbors change the AI's pick.
-
-## What's in this repository
-
-- `README.md`: this case study
-- [`prompt.md`](prompt.md): the full prompt, the request body and the split formulas
-- [`example-response.json`](example-response.json): a real answer from the live test, with private details removed
+[LinkedIn](https://www.linkedin.com/in/wendell-wallace-97a42b229/) · [whwallace3@gmail.com](mailto:whwallace3@gmail.com)
